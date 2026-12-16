@@ -1168,17 +1168,16 @@ D.hand=SKG+F.map(([d,w])=>OL(d,w)).join('')+`<rect x="26" y="54" width="72" heig
  `<g stroke="#d58f66" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M34 74q14 10 28 8M40 90q16 8 34 0M64 66q8 8 8 18"/><path d="M33 40h0M56 34h0" opacity="0"/></g>`+
  `<g stroke="#e0a07a" stroke-width="1.8" fill="none" opacity=".7" stroke-linecap="round"><path d="M31 42h5M54 36h5M77 40h5M96 52h4"/></g>${hl(44,84,5,14,10,.45)}`;
 }
-{ // doigt : poing avec index levé
-D.finger=SKG+OL('M56 66V20',20)+`<rect x="30" y="62" width="66" height="50" rx="22" fill="#ffffffc0" stroke="#ffffffc0" stroke-width="5"/>`+T('M56 66V20',20,'#fbd0aa')+`<rect x="32" y="64" width="62" height="46" rx="20" fill="url(#k2)"/>`+
- `<path d="M47 22c0-12 18-12 18 0v8H47z" fill="#fff" opacity=".8"/><g stroke="#d58f66" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M50 44h12M50 54h12"/><path d="M38 80q22 5 52 0M38 92q22 5 52 0M38 104q22 5 52 0" opacity=".9"/></g>`+
- `<ellipse cx="42" cy="90" rx="13" ry="17" fill="url(#k2)" ${O} transform="rotate(-18 42 90)"/><path d="M34 84q4 10 12 14" stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round"/>${hl(52,40,2.6,12,0,.5)}`;
+{ // doigt : index levé, autres doigts pliés
+const cap=(y,c)=>`<rect x="46" y="${y}" width="52" height="17" rx="8.5" fill="#fbd0aa" ${O}/><path d="M92 ${y+3}q4 5.5 0 11" stroke="#d58f66" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="90" cy="${y+8.5}" rx="3.6" ry="4.6" fill="#fff" opacity=".7"/>`;
+D.finger=SKG+OL('M40 70V18',22)+`<rect x="28" y="62" width="60" height="52" rx="22" fill="#ffffffc0" stroke="#ffffffc0" stroke-width="5"/>`+T('M40 70V18',22,'#fbd0aa')+`<rect x="30" y="64" width="56" height="48" rx="20" fill="#fbd0aa"/>`+
+ cap(66)+cap(82)+cap(98)+
+ `<path d="M29 12c0-12 22-12 22 0v8H29z" fill="#fff" opacity=".8"/><g stroke="#d58f66" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M33 40h14M33 52h14"/></g>`+
+ `<ellipse cx="36" cy="96" rx="12" ry="17" fill="#fbd0aa" ${O} transform="rotate(-14 36 96)"/><path d="M30 90q4 10 10 14" stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="108" rx="5" ry="3.2" fill="#fff" opacity=".7"/>${hl(36,38,2.6,12,0,.55)}`;
 }
-{ // bras : biceps fléchi
-D.arm=SKG+OL('M30 92L62 92',36)+OL('M62 92L76 44',28)+`<rect x="58" y="8" width="36" height="40" rx="15" fill="#ffffffc0" stroke="#ffffffc0" stroke-width="5"/>`+
- T('M30 92L62 92',36,'#fbd0aa')+T('M62 92L76 44',28,'#fbd0aa')+`<ellipse cx="44" cy="76" rx="19" ry="13" fill="#fbd0aa"/><path d="M26 74q18-14 38 2" stroke="#d58f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M32 82q12 6 26 0" stroke="#e8a880" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+
- `<rect x="60" y="10" width="32" height="36" rx="14" fill="#fbd0aa"/><g stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M64 24h24M64 33h24M66 41h20"/></g><path d="M56 40q-6 6 0 12" stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+
- `<path d="M4 76l22-8 12 44-24 6z" fill="url(#sl3)" ${O}/><path d="M12 86l20-7" stroke="#fff" stroke-width="2.4" opacity=".6" stroke-linecap="round"/>`+
- `${hl(40,68,7,3,-8,.6)}<g stroke="#ffd21f" stroke-width="3.5" stroke-linecap="round"><path d="M102 14l8-6M106 30h8M100 46l8 6"/></g>`;
+{ // bras : biceps fléchi + main semi-transparente
+const A=OL('M30 92L62 92',36)+OL('M62 92L76 50',28)+T('M30 92L62 92',36,'#fbd0aa')+T('M62 92L76 50',28,'#fbd0aa')+`<ellipse cx="44" cy="76" rx="19" ry="13" fill="#fbd0aa"/><path d="M26 74q18-14 38 2" stroke="#d58f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M32 82q12 6 26 0" stroke="#e8a880" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M4 76l22-8 12 44-24 6z" fill="url(#sl3)" ${O}/><path d="M12 86l20-7" stroke="#fff" stroke-width="2.4" opacity=".6" stroke-linecap="round"/>${hl(40,68,7,3,-8,.6)}`;
+D.arm=SKG+`<g transform="translate(0 20) scale(.82)">${A}</g><g opacity=".62" transform="translate(30 0) scale(.62)">${D.hand}</g><path d="M70 62q6-10 18-14" stroke="#ffd21f" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>`;
 }
 { // jambe : debout, vue de profil
 D.leg=SKG+
