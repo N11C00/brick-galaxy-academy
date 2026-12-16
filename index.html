@@ -174,6 +174,7 @@ header{background:#07071ccc;border-bottom:1.5px solid #2fd8ff44;box-shadow:0 0 1
 .stkb small{font-size:12px;color:var(--dim);line-height:1.15}.stkb.on{border-color:#2fd8ff;box-shadow:0 0 14px #2fd8ff66}.stkb.lock{opacity:.45}
 @media(max-width:560px){.memg{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stpics{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.stpics .pic{width:min(18vh,130px);height:min(18vh,130px)}
 </style>
 </head>
 <body>
@@ -716,7 +717,7 @@ D.tooth=`<path d="M24 36C24 18 40 14 60 22 80 14 96 18 96 36c0 18-8 26-10 44-2 1
 D.hand=`<path d="M30 108C20 94 16 80 16 66l12 12V34c0-8 12-8 12 0v22V22c0-8 12-8 12 0v34V26c0-8 12-8 12 0v36V38c0-8 12-8 12 0v34l2-6c4-8 14-4 12 4-4 16-8 30-18 42z" fill="${SK}" ${O}/>`;
 D.finger=`<path d="M48 12c0-8 18-8 18 0v50c12-6 28-2 30 10l2 16c2 16-8 24-24 24H50c-16 0-24-10-28-22l-6-16c-2-10 8-14 14-8l10 12z" fill="${SK}" ${O}/>`;
 D.foot=`<path d="M46 16C72 8 90 30 86 58c-2 16 4 24 0 38-4 14-36 16-44 2-8-14 2-26 0-40C40 42 30 22 46 16z" fill="${SK}" ${O}/>${[[44,16,8],[60,10,7],[74,14,6],[84,24,5],[90,38,4.500]].map(([x,y,r])=>ci(x,y,r,SK)).join('')}`;
-D.arm=`<path d="M12 86C8 60 24 40 48 36l10-18c4-8 20-6 22 6l-2 14c14 4 26 20 28 40 2 14-8 24-20 24H34c-12 0-20-4-22-16z" fill="${SK}" ${O}/><path d="M40 62q16-14 34 4" stroke="#e0a07a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+D.arm=`<path d="M30 92L50 52L92 42" stroke="#ffffffc0" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 92L50 52L92 42" stroke="${SK}" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${ci(98,40,15,SK)}<path d="M88 34q8 6 4 16M96 30q8 6 4 16" stroke="#e0a07a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M14 112l16-30 22 12-8 24z" fill="#2f6bd8" ${O}/><circle cx="50" cy="52" r="11" fill="#ff3fa433" stroke="#ff3fa4" stroke-width="3"/>`;
 D.leg=`<path d="M42 8h32l4 56-8 6 4 24h22c6 0 10 6 6 12H34c-6 0-8-8-4-12l14-6z" fill="${SK}" ${O}/><path d="M26 102h70v10H26z" fill="#e3000b" ${O}/>`;
 D.knee=`<path d="M18 20h30l30 34c10 0 24 6 24 18v12H84c-4-10-10-14-20-14L32 44z" fill="${SK}" ${O}/><circle cx="76" cy="56" r="13" fill="#ff3fa455" stroke="#ff3fa4" stroke-width="3"/>`;
 D.shoulder=`${ci(60,22,16,SK)}<path d="M8 108V70c0-14 14-22 26-26l10-4h32l10 4c12 4 26 12 26 26v38z" fill="#2f9bff" ${O}/><circle cx="22" cy="64" r="14" fill="#ff3fa455" stroke="#ff3fa4" stroke-width="3"/>`;
@@ -1028,14 +1029,171 @@ function hangar(){screen='hangar';ticking=false;stopAll();header();bumpStreak();
  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{P.shipW=b.dataset.w;save();sfx('tap');hangar()});
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const id=b.dataset.s;P.stk=P.stk||[];const i=P.stk.indexOf(id);if(i>=0)P.stk.splice(i,1);else{if(P.stk.length>=4)P.stk.shift();P.stk.push(id)}save();sfx('ok');hangar()})}
 
+/* ---------- Petites histoires audio (une par semaine) ---------- */
+const STORIES={
+ w0:{t:'Bienvenue à la station',scenes:[
+  {en:'Hello! I am Nova.',fr:'Bonjour ! Je suis Nova.',p:['hello']},
+  {en:'This is my friend BIP. He is a robot.',fr:'Voici mon ami BIP. C’est un robot.',p:['friend']},
+  {en:'BIP has three red lights.',fr:'BIP a trois lumières rouges.',p:['three','red']},
+  {en:'Goodbye, pilot! See you tomorrow.',fr:'Au revoir, pilote ! À demain.',p:['goodbye']}],
+  q:[{q:'Who is Nova’s friend?',o:['BIP','A dog','A girl']},{q:'How many red lights has BIP?',o:['Three','One','Ten']}]},
+ w1:{t:'Le marché aux fruits',scenes:[
+  {en:'Nova goes to the fruit market.',fr:'Nova va au marché aux fruits.',p:['pear']},
+  {en:'She has an apple and a banana.',fr:'Elle a une pomme et une banane.',p:['apple','banana']},
+  {en:'BIP likes strawberries. He does not like lemons.',fr:'BIP aime les fraises. Il n’aime pas les citrons.',p:['strawberry','lemon']},
+  {en:'Nova buys an orange for you.',fr:'Nova t’achète une orange.',p:['orange']}],
+  q:[{q:'What does BIP like?',o:['Strawberries','Lemons','Pears']},{q:'What does Nova buy for you?',o:['An orange','A pear','A peach']}]},
+ w2:{t:'La soupe de BIP',scenes:[
+  {en:'Today BIP cooks a soup.',fr:'Aujourd’hui, BIP cuisine une soupe.',p:['onion']},
+  {en:'There is one carrot. There are three tomatoes.',fr:'Il y a une carotte. Il y a trois tomates.',p:['carrot','tomato']},
+  {en:'BIP does not like broccoli, but he likes mushrooms.',fr:'BIP n’aime pas le brocoli, mais il aime les champignons.',p:['broccoli','mushroom']},
+  {en:'The soup is red and yellow. Yum!',fr:'La soupe est rouge et jaune. Miam !',p:['corn']}],
+  q:[{q:'How many tomatoes are there?',o:['Three','One','Five']},{q:'What does BIP like?',o:['Mushrooms','Broccoli','Onions']}]},
+ w3:{t:'Une journée de repas',scenes:[
+  {en:'At eight o’clock, it is breakfast.',fr:'À huit heures, c’est le petit-déjeuner.',p:['breakfast']},
+  {en:'Nova has bread and honey.',fr:'Nova mange du pain et du miel.',p:['bread','honey']},
+  {en:'You drink milk. BIP drinks juice.',fr:'Tu bois du lait. BIP boit du jus.',p:['milk','juice']},
+  {en:'At dinner, they eat an egg and cheese.',fr:'Au dîner, ils mangent un œuf et du fromage.',p:['dinner','egg','cheese']}],
+  q:[{q:'What does Nova have for breakfast?',o:['Bread and honey','Cereal','Cheese']},{q:'What does BIP drink?',o:['Juice','Milk','Water']}]},
+ w4:{t:'Au restaurant du robot',scenes:[
+  {en:'The robot chef says: Hello! What would you like?',fr:'Le robot cuisinier dit : Bonjour ! Que voudriez-vous ?',p:['soup']},
+  {en:'Nova says: Can I have a pizza, please?',fr:'Nova dit : Je peux avoir une pizza, s’il vous plaît ?',p:['pizza']},
+  {en:'You want fish and chips.',fr:'Tu veux du poisson avec des frites.',p:['fish','chips']},
+  {en:'For dessert, you have an ice cream. Thank you!',fr:'En dessert, tu prends une glace. Merci !',p:['icecream']}],
+  q:[{q:'What does Nova want?',o:['A pizza','A burger','A cake']},{q:'What is the dessert?',o:['An ice cream','A cake','Rice']}]},
+ w5:{t:'Cuisinons !',scenes:[
+  {en:'Let’s cook! First, wash your hands.',fr:'Cuisinons ! D’abord, lave-toi les mains.',p:['wash']},
+  {en:'BIP cuts the carrots with a knife.',fr:'BIP coupe les carottes avec un couteau.',p:['cut','knife']},
+  {en:'Nova mixes the eggs in a pan.',fr:'Nova mélange les œufs dans une poêle.',p:['mix','pan']},
+  {en:'The spoon is on the plate. Dinner is ready!',fr:'La cuillère est sur l’assiette. Le dîner est prêt !',p:['spoon','plate']}],
+  q:[{q:'What does BIP use to cut?',o:['A knife','A spoon','A fork']},{q:'Where is the spoon?',o:['On the plate','In the cup','In the pan']}]},
+ w7:{t:'La ferme de Zoorga',scenes:[
+  {en:'Welcome to Zoorga! BIP has a dog.',fr:'Bienvenue sur Zoorga ! BIP a un chien.',p:['dog']},
+  {en:'The cat is on the horse.',fr:'Le chat est sur le cheval.',p:['cat','horse']},
+  {en:'The cow and the pig are in the field.',fr:'La vache et le cochon sont dans le champ.',p:['cow','pig']},
+  {en:'The duck says: quack!',fr:'Le canard dit : coin-coin !',p:['duck']}],
+  q:[{q:'What animal is on the horse?',o:['A cat','A dog','A hen']},{q:'Where are the cow and the pig?',o:['In the field','On the horse','In the sea']}]},
+ w8:{t:'Le grand safari',scenes:[
+  {en:'On the safari, there are two lions.',fr:'Pendant le safari, il y a deux lions.',p:['lion']},
+  {en:'The giraffe is tall. The elephant is big.',fr:'La girafe est grande. L’éléphant est gros.',p:['giraffe','elephant']},
+  {en:'Three monkeys jump in the tree.',fr:'Trois singes sautent dans l’arbre.',p:['monkey']},
+  {en:'The zebra runs. The fox sleeps.',fr:'Le zèbre court. Le renard dort.',p:['zebra','fox']}],
+  q:[{q:'How many lions are there?',o:['Two','Three','Ten']},{q:'What do the monkeys do?',o:['They jump','They sleep','They swim']}]},
+ w9:{t:'Sous la mer et dans le ciel',scenes:[
+  {en:'A whale swims in the sea.',fr:'Une baleine nage dans la mer.',p:['whale']},
+  {en:'A shark is big. A crab is small.',fr:'Un requin est grand. Un crabe est petit.',p:['shark','crab']},
+  {en:'The penguin cannot fly, but the eagle can fly.',fr:'Le pingouin ne sait pas voler, mais l’aigle sait voler.',p:['penguin','eagle']},
+  {en:'The owl sleeps in the day.',fr:'Le hibou dort pendant la journée.',p:['owl']}],
+  q:[{q:'Which animal can fly?',o:['The eagle','The penguin','The crab']},{q:'Where does the whale swim?',o:['In the sea','In the sky','In a tree']}]},
+ w10:{t:'Les petites bêtes',scenes:[
+  {en:'A little frog is green.',fr:'Une petite grenouille est verte.',p:['frog']},
+  {en:'A spider has eight legs.',fr:'Une araignée a huit pattes.',p:['spider']},
+  {en:'The snail is slow and the ladybird is red.',fr:'L’escargot est lent et la coccinelle est rouge.',p:['snail','ladybird']},
+  {en:'The bee says goodbye to the butterfly.',fr:'L’abeille dit au revoir au papillon.',p:['bee','butterfly']}],
+  q:[{q:'How many legs has a spider?',o:['Eight','Six','Two']},{q:'What colour is the frog?',o:['Green','Red','Blue']}]},
+ w11:{t:'Qui sait faire quoi ?',scenes:[
+  {en:'Can you swim? Yes, I can!',fr:'Sais-tu nager ? Oui, je sais !',p:['swim']},
+  {en:'A bird can fly. A fish cannot fly.',fr:'Un oiseau sait voler. Un poisson ne sait pas voler.',p:['fly']},
+  {en:'The cheetah is fast. The snail is slow.',fr:'Le guépard est rapide. L’escargot est lent.',p:['fast','slow']},
+  {en:'Now it is night. Time to sleep.',fr:'Maintenant, il fait nuit. C’est l’heure de dormir.',p:['sleep']}],
+  q:[{q:'Who is fast?',o:['The cheetah','The snail','The fish']},{q:'What is it time to do at night?',o:['Sleep','Run','Jump']}]},
+ w13:{t:'Nova et BIP, de la tête aux pieds',scenes:[
+  {en:'Nova has two blue eyes.',fr:'Nova a deux yeux bleus.',p:['eye']},
+  {en:'BIP has no hair. He has two big ears.',fr:'BIP n’a pas de cheveux. Il a deux grandes oreilles.',p:['hair','ear']},
+  {en:'You open your mouth. You have thirty two teeth.',fr:'Tu ouvres la bouche. Tu as trente-deux dents.',p:['mouth','tooth']},
+  {en:'Touch your nose. Touch your head.',fr:'Touche ton nez. Touche ta tête.',p:['nose','head']}],
+  q:[{q:'What colour are Nova’s eyes?',o:['Blue','Green','Brown']},{q:'How many ears has BIP?',o:['Two','One','Ten']}]},
+ w14:{t:'Le corps de BIP',scenes:[
+  {en:'Nova has two arms and two legs.',fr:'Nova a deux bras et deux jambes.',p:['arm','leg']},
+  {en:'You have ten fingers on two hands.',fr:'Tu as dix doigts sur deux mains.',p:['finger','hand']},
+  {en:'BIP’s foot is big.',fr:'Le pied de BIP est grand.',p:['foot']},
+  {en:'Touch your knee. Touch your shoulder.',fr:'Touche ton genou. Touche ton épaule.',p:['knee','shoulder']}],
+  q:[{q:'How many fingers do you have?',o:['Ten','Five','Two']},{q:'What is big?',o:['BIP’s foot','BIP’s hand','Nova’s ear']}]},
+ w15:{t:'Comment vas-tu ?',scenes:[
+  {en:'Nova is happy today.',fr:'Nova est contente aujourd’hui.',p:['happy']},
+  {en:'BIP is sad. He is hungry.',fr:'BIP est triste. Il a faim.',p:['sad','hungry']},
+  {en:'You are thirsty and tired.',fr:'Tu as soif et tu es fatigué.',p:['thirsty','tired']},
+  {en:'It is cold. BIP is scared, but Nova is not angry.',fr:'Il fait froid. BIP a peur, mais Nova n’est pas en colère.',p:['cold','scared']}],
+  q:[{q:'How is Nova?',o:['Happy','Sad','Angry']},{q:'Why is BIP sad?',o:['He is hungry','He is hot','He is happy']}]},
+ w16:{t:'Jacques a dit',scenes:[
+  {en:'Simon says: clap your hands!',fr:'Jacques a dit : tape dans tes mains !',p:['clap']},
+  {en:'Simon says: turn around!',fr:'Jacques a dit : tourne sur toi-même !',p:['turn']},
+  {en:'Simon says: dance!',fr:'Jacques a dit : danse !',p:['dance']},
+  {en:'Simon says: sit down. Good job!',fr:'Jacques a dit : assieds-toi. Bravo !',p:['sit']}],
+  q:[{q:'What do you do first?',o:['Clap your hands','Dance','Sit down']},{q:'What do you do after the dance?',o:['Sit down','Walk','Wave']}]},
+ w17:{t:'BIP est malade',scenes:[
+  {en:'BIP is sick.',fr:'BIP est malade.',p:['sick']},
+  {en:'The doctor has a thermometer.',fr:'Le médecin a un thermomètre.',p:['doctor','thermometer']},
+  {en:'Take your medicine. Go to bed.',fr:'Prends ton médicament. Va te coucher.',p:['medicine','bed']},
+  {en:'The hospital is big and white.',fr:'L’hôpital est grand et blanc.',p:['hospital']}],
+  q:[{q:'Who is sick?',o:['BIP','Nova','The doctor']},{q:'What does the doctor have?',o:['A thermometer','A bag','A hat']}]},
+ w19:{t:'Que porter aujourd’hui ?',scenes:[
+  {en:'Nova wears a red dress.',fr:'Nova porte une robe rouge.',p:['dress']},
+  {en:'BIP wears a T-shirt and shorts.',fr:'BIP porte un t-shirt et un short.',p:['tshirt','shorts']},
+  {en:'It is cold. You wear trousers and a jumper.',fr:'Il fait froid. Tu portes un pantalon et un pull.',p:['trousers','jumper']},
+  {en:'Nova puts on her coat.',fr:'Nova met son manteau.',p:['coat']}],
+  q:[{q:'What colour is Nova’s dress?',o:['Red','Blue','Green']},{q:'What do you wear when it is cold?',o:['A jumper','Shorts','A T-shirt']}]},
+ w20:{t:'Les lunettes perdues',scenes:[
+  {en:'BIP loses his glasses.',fr:'BIP perd ses lunettes.',p:['glasses']},
+  {en:'Where are they? They are in the bag.',fr:'Où sont-elles ? Elles sont dans le sac.',p:['bag']},
+  {en:'Nova wears a hat and a scarf.',fr:'Nova porte un chapeau et une écharpe.',p:['hat','scarf']},
+  {en:'You wear boots, socks and gloves.',fr:'Tu portes des bottes, des chaussettes et des gants.',p:['boots','socks','gloves']}],
+  q:[{q:'What does BIP lose?',o:['His glasses','His hat','His shoes']},{q:'Where are the glasses?',o:['In the bag','On the head','Under the bed']}]},
+ w21:{t:'Quel temps fait-il ?',scenes:[
+  {en:'Today is sunny.',fr:'Aujourd’hui, il fait soleil.',p:['sunny']},
+  {en:'Suddenly, it is rainy.',fr:'Soudain, il pleut.',p:['rainy']},
+  {en:'Nova takes her umbrella. You wear a raincoat.',fr:'Nova prend son parapluie. Tu portes un imperméable.',p:['umbrella','raincoat']},
+  {en:'Then it is cloudy and windy.',fr:'Ensuite, il y a des nuages et du vent.',p:['cloudy','windy']}],
+  q:[{q:'What does Nova take?',o:['An umbrella','A bag','A hat']},{q:'What is the weather first?',o:['Sunny','Snowy','Windy']}]},
+ w22:{t:'À la boutique',scenes:[
+  {en:'Nova goes to the shop.',fr:'Nova va à la boutique.',p:['shop']},
+  {en:'She has money in her wallet.',fr:'Elle a de l’argent dans son portefeuille.',p:['money','wallet']},
+  {en:'The coat is expensive. The scarf is cheap.',fr:'Le manteau est cher. L’écharpe n’est pas chère.',p:['expensive','cheap']},
+  {en:'Nova says: I take the scarf!',fr:'Nova dit : Je prends l’écharpe !',p:['price']}],
+  q:[{q:'What is cheap?',o:['The scarf','The coat','The shop']},{q:'What does Nova take?',o:['The scarf','The coat','The bag']}]},
+ w23:{t:'Le défilé de mode',scenes:[
+  {en:'BIP likes the striped T-shirt.',fr:'BIP aime le t-shirt rayé.',p:['striped']},
+  {en:'Nova likes the spotted dress.',fr:'Nova aime la robe à pois.',p:['spotted']},
+  {en:'The checked scarf is long.',fr:'L’écharpe à carreaux est longue.',p:['checked','long']},
+  {en:'The plain shorts are short.',fr:'Le short uni est court.',p:['plain','short']}],
+  q:[{q:'Which T-shirt does BIP like?',o:['The striped one','The plain one','The checked one']},{q:'How is the scarf?',o:['Long','Short','Plain']}]}
+};
+const STORY_REVIEW={w6:['w1','w2','w3','w4','w5'],w12:['w7','w8','w9','w10','w11'],w18:['w13','w14','w15','w16','w17'],w24:['w19','w20','w21','w22','w23']};
+function storyFor(wid){if(STORIES[wid])return wid;const l=STORY_REVIEW[wid];return l?l[Math.floor(Math.random()*l.length)]:null}
+function storyUI(wid,root,onDone,gradeFn){const S0=STORIES[wid];if(!S0){onDone();return}
+ let i=0,tr=false,qi=0,first=true;
+ const show=()=>{const sc=S0.scenes[i];
+  root.innerHTML=`<div class="panel" style="text-align:center"><p class="note">Histoire : ${esc(S0.t)} · scène ${i+1} sur ${S0.scenes.length}</p>
+  <div class="stpics">${(sc.p||[]).map(id=>WB[id]?picSVG(WB[id].pic,'pic sp'):'').join('')}</div>
+  <p class="big" style="font-size:clamp(22px,4.4vh,38px);margin:8px 0">${esc(sc.en)}</p><p class="muted" id="stf" style="min-height:26px">${tr?esc(sc.fr):''}</p>
+  <div class="row" style="justify-content:center"><button class="brick b-blu sm" id="stl">${SPK} Réécouter</button><button class="brick b-gry sm" id="stv">${tr?'Cacher':'Voir'} la traduction</button><button class="brick b-yel" id="stn">${i<S0.scenes.length-1?'Suite':'Les questions'}</button></div></div>`;
+  $('#stl').onclick=()=>say(sc.en);
+  $('#stv').onclick=()=>{tr=!tr;$('#stf').textContent=tr?sc.fr:'';$('#stv').textContent=(tr?'Cacher':'Voir')+' la traduction'};
+  $('#stn').onclick=()=>{i++;tr=false;if(i<S0.scenes.length)show();else{i=0;ask()}};
+  setTimeout(()=>say(sc.en),250)};
+ const ask=()=>{const Q=S0.q[qi];const opts=shuffle(Q.o.map((t,k)=>({t,ok:k===0})));first=true;
+  root.innerHTML=`<div class="panel" style="text-align:center"><p class="note">Question ${qi+1} sur ${S0.q.length}</p><p class="big" style="font-size:clamp(22px,4.4vh,36px)">${esc(Q.q)}</p>
+  <button class="brick b-blu sm" id="stl">${SPK} Écouter la question</button><div class="row" style="justify-content:center;margin-top:14px">${opts.map((o,k)=>`<button class="brick b-wht" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><p class="fb" id="fb"></p></div>`;
+  $('#stl').onclick=()=>say(Q.q);setTimeout(()=>say(Q.q),250);
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.k];
+   if(o.ok){if(gradeFn&&first)gradeFn(true);b.classList.replace('b-wht','b-grn');$('#fb').className='fb ok';okFx();$('#fb').textContent='Bravo ! '+o.t;say(o.t);document.querySelectorAll('[data-k]').forEach(x=>x.onclick=null);setTimeout(()=>{qi++;if(qi<S0.q.length)ask();else onDone()},1500)}
+   else{if(gradeFn&&first)gradeFn(false);first=false;b.classList.replace('b-wht','b-gry');$('#fb').className='fb ko';sfx('ko');$('#fb').textContent='Pas tout à fait. Réécoute la question.';say(Q.q)}})};
+ show()}
+function story(s,box,head){box.innerHTML=head+'<div id="stroot"></div>';storyUI(s.wid,$('#stroot'),next,ok=>grade(null,ok))}
+function storyMenu(){screen='mini';ticking=false;stopAll();header();
+ const list=Object.keys(STORIES).filter(w=>{const i=WEEKS.findIndex(x=>x.id===w);return i>=0&&weekOpen(i)});
+ $('#app').innerHTML=`<div class="panel"><div class="row"><h2>Histoires</h2><span style="flex:1"></span><button class="brick b-gry sm" id="sb">Retour</button></div><p class="muted">Écoute une petite histoire de Nova et BIP, puis réponds aux questions. Tu peux les réécouter autant que tu veux.</p>
+ <div class="stk">${list.map(w=>`<button class="stkb" data-w="${w}"><span style="font-size:34px">📖</span><b>${esc(STORIES[w].t)}</b><small>${esc((WEEKS.find(x=>x.id===w)||{}).planet||'')}</small></button>`).join('')}</div></div>`;
+ $('#sb').onclick=miniMenu;document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{$('#app').innerHTML='<div class="row"><button class="brick b-gry sm" id="sq">Retour</button></div><div id="stroot"></div>';$('#sq').onclick=storyMenu;storyUI(b.dataset.w,$('#stroot'),storyMenu,null)})}
+
 /* ---------- Mini-jeux ---------- */
 function miniPool(){const seen=Object.keys(P.words).filter(id=>WB[id]&&WB[id].pic);return seen.length>=8?seen:Array.from(new Set([...seen,...WK.words.filter(id=>WB[id])]))}
 function miniMenu(){screen='mini';ticking=false;stopAll();header();const r=dayRec();const open=r.paid||isT();const b=P.best||{};
  $('#app').innerHTML=`<div class="panel"><h2>Mini-jeux</h2><p class="muted">Deux minutes pour s’amuser avec les mots. Ils ne comptent pas dans le temps de séance et ne rapportent pas de crédits, mais ils font gagner des autocollants et des records.</p>
  ${open?'':'<p class="fb mid">Les mini-jeux s’ouvrent après la séance du jour.</p>'}
- <div class="row"><button class="brick b-grn" id="gmem" ${open?'':'disabled'}>Mémoire</button><button class="brick b-org" id="gtime" ${open?'':'disabled'}>Chrono radar</button><button class="brick b-gry" id="gback">Retour</button></div>
+ <div class="row"><button class="brick b-grn" id="gmem" ${open?'':'disabled'}>Mémoire</button><button class="brick b-org" id="gtime" ${open?'':'disabled'}>Chrono radar</button><button class="brick b-blu" id="gstory">Histoires</button><button class="brick b-gry" id="gback">Retour</button></div>
  <p class="note">Records : mémoire ${b.mem?b.mem+' coups':'pas encore'} · chrono radar ${b.time||0} points</p></div>`;
- $('#gmem').onclick=gameMem;$('#gtime').onclick=gameTime;$('#gback').onclick=hub}
+ $('#gmem').onclick=gameMem;$('#gtime').onclick=gameTime;$('#gback').onclick=hub;$('#gstory').onclick=storyMenu}
 function miniEnd(title,detail,again){P.games=(P.games||0)+1;save();sfx('win');
  modal(`<h2>${title}</h2><p style="text-align:center;font-size:20px">${detail}</p><div class="row" style="justify-content:center"><button class="brick b-yel" id="again">Rejouer</button><button class="brick b-gry" id="menu">Mini-jeux</button></div>`);
  $('#again').onclick=()=>{closeModal();again()};$('#menu').onclick=()=>{closeModal();miniMenu()}}
@@ -1109,6 +1267,7 @@ function startMission(k){
  }
  if(k==='sat'){const b=[...R(4,'radar'),...R(3,'read'),...pick(SE,2).map(s=>({type:'build',s})),...R(1,'trans'),...gram(wk.grammar?2:0)];shuffle(b).forEach(x=>{x.boss=1;steps.push(x)})}
  if(k==='sun')mix([...R(5,'radar'),...R(4,'read'),...pick(SE,3).map(s=>({type:'build',s})),...pick(SP,3).map(id=>({type:'spell',id})),...SW(5),...pick(SE,2).map(saySent),...gram(3)]);
+ if(k==='sun'){const sw=storyFor(wk.id);if(sw)steps.push({type:'story',wid:sw})}
  M={k,steps,core:steps.length,i:0,good:0,graded:0,bossGood:0};screen='mission';ticking=true;header();step();}
 function progress(){const d=DAYS.find(d=>d.k===M.k);const ex=M.i>=M.core;const r=dayRec();
  const p=ex?Math.min(100,Math.round(r.secs/target()*100)):Math.round(M.i/M.core*100);
@@ -1124,7 +1283,7 @@ function step(){
  const s=M.steps[M.i];const box=$('#app');const r=dayRec();
  let note='';if(s.warm&&M.i===0)note=bip('Échauffement : BIP-42 a choisi pour toi les mots à revoir aujourd’hui. Chaque mot revient sous une forme différente : image, lecture, traduction, puis orthographe.');
  if(M.i===M.core&&s.extra){const left=Math.max(1,Math.ceil((target()-r.secs)/60));note=bip(`Mission terminée ! Encore environ <b>${left} min</b> d’entraînement bonus pour valider ta séance du jour.`)}
- const T={radar,learn,intro,numbers,repeat,build,spell,talk,read,trans,article,count,say:sayStep}[s.type];
+ const T={radar,learn,intro,numbers,repeat,build,spell,talk,read,trans,article,count,story,say:sayStep}[s.type];
  T(s,box,progress()+note);wire();}
 
 /* Intro du lundi */
