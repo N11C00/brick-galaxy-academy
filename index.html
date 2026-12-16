@@ -1153,7 +1153,48 @@ D.bed=defs(lg('bm','#fff','#cfd8f0',0,1)+lg('bq','#7ac0ff','#2a6ae0',1,1)+lg('bw
 <path d="M44 60q4 -4 10 -4" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/><g fill="#ffd21f" stroke="#c98a00" stroke-width="1.2"><path d="M92 24l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>`;
 D.hair=`<g transform="translate(12 8) scale(.76)">${D.hair}</g>`;
 D.thermometer=`<g transform="translate(-4 2) scale(.9)">${D.thermometer}</g>`;
-D.leg=`<g transform="translate(10 0) scale(.9)">${D.leg}</g>`;
+
+/* --- reprise : arm, leg, hand, finger, knee --- */
+const T=(d,w,f)=>`<path d="${d}" stroke="${f}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const OL=(d,w)=>T(d,w+5,'#ffffffc0');
+const SKG=SKD+defs(lg('k2','#ffe8d0','#f2b890',1,1)+lg('sl3','#6ab0ff','#1f56c8',1,1)+lg('sh3','#ff6a6a','#c4161c',0,1)+lg('so3','#ffffff','#c9cee6',0,1)+lg('so4','#8a93b8','#4a5278',0,1));
+const SH3=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0h20c4 8 14 10 26 12 8 2 10 8 10 14H0z" fill="url(#so3)" ${O}/><path d="M6 6l8 3M10 12l8 3" stroke="#e3000b" stroke-width="2.4" stroke-linecap="round"/><rect x="-2" y="24" width="60" height="7" rx="3.5" fill="url(#so4)" ${O}/></g>`;
+
+{ // hand : paume ouverte
+const F=[['M38 62L33 26',15],['M56 58L56 16',16],['M74 60L79 22',15],['M90 70L100 40',13],['M30 88L12 62',15]];
+D.hand=SKG+F.map(([d,w])=>OL(d,w)).join('')+`<rect x="26" y="54" width="72" height="58" rx="26" fill="#ffffffc0" stroke="#ffffffc0" stroke-width="5"/>`+
+ F.map(([d,w])=>T(d,w,'#fbd0aa')).join('')+`<rect x="28" y="56" width="68" height="54" rx="24" fill="url(#k2)"/>`+
+ `<g fill="#fff" opacity=".8"><ellipse cx="33" cy="22" rx="4.4" ry="3.6"/><ellipse cx="56" cy="12" rx="4.6" ry="3.8"/><ellipse cx="79" cy="18" rx="4.4" ry="3.6"/><ellipse cx="100" cy="36" rx="3.8" ry="3.2"/><ellipse cx="10" cy="58" rx="4.4" ry="3.6" transform="rotate(-40 10 58)"/></g>`+
+ `<g stroke="#d58f66" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M34 74q14 10 28 8M40 90q16 8 34 0M64 66q8 8 8 18"/><path d="M33 40h0M56 34h0" opacity="0"/></g>`+
+ `<g stroke="#e0a07a" stroke-width="1.8" fill="none" opacity=".7" stroke-linecap="round"><path d="M31 42h5M54 36h5M77 40h5M96 52h4"/></g>${hl(44,84,5,14,10,.45)}`;
+}
+{ // doigt : poing avec index levé
+D.finger=SKG+OL('M56 66V20',20)+`<rect x="30" y="62" width="66" height="50" rx="22" fill="#ffffffc0" stroke="#ffffffc0" stroke-width="5"/>`+T('M56 66V20',20,'#fbd0aa')+`<rect x="32" y="64" width="62" height="46" rx="20" fill="url(#k2)"/>`+
+ `<path d="M47 22c0-12 18-12 18 0v8H47z" fill="#fff" opacity=".8"/><g stroke="#d58f66" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M50 44h12M50 54h12"/><path d="M38 80q22 5 52 0M38 92q22 5 52 0M38 104q22 5 52 0" opacity=".9"/></g>`+
+ `<ellipse cx="42" cy="90" rx="13" ry="17" fill="url(#k2)" ${O} transform="rotate(-18 42 90)"/><path d="M34 84q4 10 12 14" stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round"/>${hl(52,40,2.6,12,0,.5)}`;
+}
+{ // bras : biceps fléchi
+D.arm=SKG+OL('M30 92L62 92',36)+OL('M62 92L76 44',28)+`<rect x="58" y="8" width="36" height="40" rx="15" fill="#ffffffc0" stroke="#ffffffc0" stroke-width="5"/>`+
+ T('M30 92L62 92',36,'#fbd0aa')+T('M62 92L76 44',28,'#fbd0aa')+`<ellipse cx="44" cy="76" rx="19" ry="13" fill="#fbd0aa"/><path d="M26 74q18-14 38 2" stroke="#d58f66" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M32 82q12 6 26 0" stroke="#e8a880" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+
+ `<rect x="60" y="10" width="32" height="36" rx="14" fill="#fbd0aa"/><g stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M64 24h24M64 33h24M66 41h20"/></g><path d="M56 40q-6 6 0 12" stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+
+ `<path d="M4 76l22-8 12 44-24 6z" fill="url(#sl3)" ${O}/><path d="M12 86l20-7" stroke="#fff" stroke-width="2.4" opacity=".6" stroke-linecap="round"/>`+
+ `${hl(40,68,7,3,-8,.6)}<g stroke="#ffd21f" stroke-width="3.5" stroke-linecap="round"><path d="M102 14l8-6M106 30h8M100 46l8 6"/></g>`;
+}
+{ // jambe : debout, vue de profil
+D.leg=SKG+
+ `<path d="M36 30h40l-2 28q6 8 0 16l-4 24H44l-4-26q-6-6 0-14z" fill="url(#k2)" ${O}/>`+
+ `<path d="M30 4h52l2 34H28z" fill="url(#sl3)" ${O}/><path d="M32 34h50" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>`+
+ `<rect x="40" y="94" width="34" height="14" rx="3" fill="#fff" ${O}/><g stroke="#e3000b" stroke-width="3"><path d="M40 99h34M40 104h34"/></g>`+
+ `<path d="M36 106h36c10 0 12 4 22 6l16 2c4 2 4 6 2 8H30z" fill="url(#so3)" ${O} transform="translate(0 -8)"/>`+
+ `<ellipse cx="68" cy="60" rx="8" ry="10" fill="#e0a07a" opacity=".35"/><path d="M54 40q-4 18 0 36" stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/>${hl(48,50,3.5,14,0,.5)}`;
+}
+{ // genou : jambe pliée
+D.knee=SKG+
+ `<path d="M6 36h30l4 34H10z" fill="url(#sl3)" ${O}/>`+OL('M30 52L82 52',30)+OL('M82 52L82 92',26)+T('M30 52L82 52',30,'#fbd0aa')+T('M82 52L82 92',26,'#fbd0aa')+
+ `<circle cx="84" cy="54" r="17" fill="url(#k2)" ${O}/><circle cx="84" cy="54" r="17" fill="#ff3fa422" stroke="#ff3fa4" stroke-width="3.5" stroke-dasharray="5 3"/>`+
+ `<path d="M72 50q8 6 8 14" stroke="#d58f66" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M72 92h20v8H72z" fill="#fff" ${O}/><g stroke="#e3000b" stroke-width="3"><path d="M72 95h20M72 98h20"/></g>`+
+ `<path d="M68 102h26c10 0 14 4 22 6v8H62c-4 0-4-6 0-8z" fill="url(#so3)" ${O}/>${hl(48,46,10,3,0,.5)}<g stroke="#ffd21f" stroke-width="3.5" stroke-linecap="round"><path d="M104 40l8-6M108 54h8M104 68l8 6"/></g>`;
+}
 return D})();
 
 Object.assign(DR,DET,DET2);
