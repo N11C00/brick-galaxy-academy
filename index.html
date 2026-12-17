@@ -14279,9 +14279,10 @@ function hangar(){screen='hangar';ticking=false;stopAll();header();bumpStreak();
  <h3 style="margin-top:12px">Coque</h3><div class="swatches">${HULLS.map(c=>`<button class="sw ${(P.shipC||HULLS[0])===c?'on':''}" data-h="${c}" style="background:${c}" aria-label="couleur coque"></button>`).join('')}</div>
  ${t3?`<h3 style="margin-top:12px">Modèle et peinture</h3><div class="swatches">${['build','shipA','shipB','shipC','shipD'].map((k,i)=>`<button class="sw3 ${(P.ship3d||'build')===k?'on':''}" data-k="${k}">${['Coque lisse','Pod','Canonnière','Chasseur','Intercepteur'][i]}</button>`).join('')}<button class="sw3 ${P.mirror!==false?'on':''}" id="hmir">Peinture miroir : ${P.mirror!==false?'oui':'non'}</button></div>`:''}
  <div style="${t3?'display:none':''}"><h3 style="margin-top:12px">Ailes</h3><div class="swatches">${WINGC.map(c=>`<button class="sw ${(P.shipW||WINGC[0])===c?'on':''}" data-w="${c}" style="background:${c}" aria-label="couleur ailes"></button>`).join('')}</div></div></div></div>
+ ${atelierHTML()}
  <h3 style="margin-top:14px">Autocollants (4 au maximum sur le vaisseau)</h3>
  <div class="stk">${STK.map(s=>{const o=s.ok(P);return `<button class="stkb ${o?'':'lock'} ${sel.includes(s.id)?'on':''}" data-s="${s.id}" ${o?'':'disabled'}><svg viewBox="-10 -10 20 20" width="44" height="44">${s.d}</svg><b>${s.n}</b><small>${o?(sel.includes(s.id)?'Posé':'Débloqué'):s.why}</small></button>`}).join('')}</div></div>`;
- draw();if(P.lastPart){P.lastPart=null;save()}$('#hback').onclick=hub;
+ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyPart(b.dataset.buy));draw();if(P.lastPart){P.lastPart=null;save()}$('#hback').onclick=hub;
  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{P.shipC=b.dataset.h;save();sfx('tap');hangar()});
  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{P.ship3d=b.dataset.k;save();sfx('tap');hangar()});if($('#hmir'))$('#hmir').onclick=()=>{P.mirror=P.mirror===false;save();sfx('tap');hangar()};
  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{P.shipW=b.dataset.w;save();sfx('tap');hangar()});
@@ -14447,13 +14448,24 @@ function storyMenu(){screen='mini';ticking=false;stopAll();header();
 /* ---------- Mini-jeux ---------- */
 function miniPool(){const seen=Object.keys(P.words).filter(id=>WB[id]&&WB[id].pic);return seen.length>=8?seen:Array.from(new Set([...seen,...WK.words.filter(id=>WB[id])]))}
 function miniMenu(){screen='mini';ticking=false;stopAll();header();const r=dayRec();const open=r.paid||isT();const b=P.best||{};
- $('#app').innerHTML=`<div class="panel"><h2>Mini-jeux</h2><p class="muted">Deux minutes pour s’amuser avec les mots. Ils ne comptent pas dans le temps de séance et ne rapportent pas de crédits, mais ils font gagner des autocollants et des records.</p>
+ $('#app').innerHTML=`<div class="panel"><h2>Mini-jeux</h2><p class="muted">Deux minutes pour s’amuser avec les mots. Ils ne comptent pas dans le temps de séance et ne rapportent pas de crédits, mais ils font gagner des <b>gemmes</b> (à échanger contre des pièces de vaisseau dans le Hangar), des autocollants et des records.</p>
  ${open?'':'<p class="fb mid">Les mini-jeux s’ouvrent après la séance du jour.</p>'}
  <div class="row"><button class="brick b-grn" id="gmem" ${open?'':'disabled'}>Mémoire</button><button class="brick b-org" id="gtime" ${open?'':'disabled'}>Chrono radar</button><button class="brick b-blu" id="gstory">Histoires</button><button class="brick b-gry" id="gback">Retour</button></div>
- <p class="note">Records : mémoire ${b.mem?b.mem+' coups':'pas encore'} · chrono radar ${b.time||0} points</p></div>`;
+ <p class="note">Gemmes : <b style="color:#7fe7ff">${P.gems||0}</b> (${GEM_PRICE} pour une pièce) · Records : mémoire ${b.mem?b.mem+' coups':'pas encore'} · chrono radar ${b.time||0} points</p></div>`;
  $('#gmem').onclick=gameMem;$('#gtime').onclick=gameTime;$('#gback').onclick=hub;$('#gstory').onclick=storyMenu}
-function miniEnd(title,detail,again){P.games=(P.games||0)+1;save();sfx('win');
- modal(`<h2>${title}</h2><p style="text-align:center;font-size:20px">${detail}</p><div class="row" style="justify-content:center"><button class="brick b-yel" id="again">Rejouer</button><button class="brick b-gry" id="menu">Mini-jeux</button></div>`);
+/* ---------- Gemmes et atelier de pièces ---------- */
+const GEM_PRICE=40,GEM_DAY_CAP=24,BUY_WEEK_CAP=2;
+const PART_FR={cockpit:'Cockpit',wings:'Ailes',engine:'Réacteur',radar:'Radar',cannons:'Canons à confettis',lights:'Phares',galley:'Cuisine de bord',seats:'Sièges',shield:'Bouclier',antenna:'Antenne',paint:'Peinture arc-en-ciel',booster:'Boosters',flag:'Drapeau',tail:'Dérive',dish:'Parabole',lamp:'Gyrophare',stripe:'Bandes de course',nose:'Nez de verre',crown:'Couronne',wheel:'Roues',roof:'Toit panoramique',badge:'Insigne',smoke:'Fumigènes',glass:'Pare-brise doré',trophy:'Trophée'};
+function weekKey(){const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return dstr(d)}
+function buysLeft(){const b=P.buys;return !b||b.w!==weekKey()?BUY_WEEK_CAP:Math.max(0,BUY_WEEK_CAP-b.n)}
+function gemAward(n){const g=P.gemDay&&P.gemDay.d===today()?P.gemDay:(P.gemDay={d:today(),n:0});const got=Math.max(0,Math.min(n,GEM_DAY_CAP-g.n));g.n+=got;P.gems=(P.gems||0)+got;save();return got}
+function gemLine(got,n){return got>0?`<p style="text-align:center;font-size:20px">+<b style="color:#7fe7ff">${got} gemmes</b> (total : ${P.gems})</p>`:`<p class="note" style="text-align:center">Plafond de gemmes du jour atteint (${GEM_DAY_CAP}). Reviens demain !</p>`}
+function atelierHTML(){const miss=Object.keys(PART_FR).filter(id=>!P.parts.includes(id));const left=buysLeft(),g=P.gems||0;
+ return `<h3 style="margin-top:14px">Atelier : pièces à acheter</h3><p class="note">Tu as <b style="color:#7fe7ff">${g} gemmes</b>. Une pièce coûte ${GEM_PRICE} gemmes. Gagne des gemmes en réussissant les mini-jeux (jusqu’à ${GEM_DAY_CAP} par jour). Achats possibles cette semaine : <b>${left} sur ${BUY_WEEK_CAP}</b>. La pièce du boss de la semaine reste gratuite.</p>
+ <div class="swatches">${miss.length?miss.map(id=>`<button class="sw3" data-buy="${id}" ${g>=GEM_PRICE&&left>0?'':'disabled'}>${PART_FR[id]}</button>`).join(''):'<span class="muted">Toutes les pièces sont installées !</span>'}</div>`}
+function buyPart(id){if(P.parts.includes(id)||!PART_FR[id])return;if((P.gems||0)<GEM_PRICE||buysLeft()<=0)return;P.gems-=GEM_PRICE;const w=weekKey();P.buys=P.buys&&P.buys.w===w?P.buys:{w,n:0};P.buys.n++;P.parts.push(id);P.lastPart=id;save();sfx('win');hangar()}
+function miniEnd(title,detail,again,gems){P.games=(P.games||0)+1;const got=gems?gemAward(gems):0;save();sfx('win');
+ modal(`<h2>${title}</h2><p style="text-align:center;font-size:20px">${detail}</p>${gems?gemLine(got):''}<div class="row" style="justify-content:center"><button class="brick b-yel" id="again">Rejouer</button><button class="brick b-gry" id="menu">Mini-jeux</button></div>`);
  $('#again').onclick=()=>{closeModal();again()};$('#menu').onclick=()=>{closeModal();miniMenu()}}
 function gameMem(){screen='mini';const ids=pick(miniPool().filter(id=>WB[id].pic),6);
  const cards=shuffle(ids.flatMap(id=>[{id,t:'p'},{id,t:'w'}]));let open=[],found=0,moves=0,lock=false;
@@ -14464,7 +14476,7 @@ function gameMem(){screen='mini';const ids=pick(miniPool().filter(id=>WB[id].pic
   b.onclick=()=>{if(lock||b.classList.contains('open')||b.classList.contains('ok'))return;b.classList.add('open');sfx('tap');if(c.t==='w')say(WB[c.id].en);open.push({c,b});
    if(open.length===2){moves++;$('#mv').textContent=moves+' coups';lock=true;const [a,d]=open;
     if(a.c.id===d.c.id){setTimeout(()=>{a.b.classList.add('ok');d.b.classList.add('ok');found++;sfx('ok');say(WB[a.c.id].en);open=[];lock=false;
-      if(found===ids.length){P.best=P.best||{};const nb=!P.best.mem||moves<P.best.mem;if(nb)P.best.mem=moves;miniEnd('Bravo !','Tu as tout trouvé en <b>'+moves+' coups</b>.'+(nb?' <b>Nouveau record !</b>':''),gameMem)}},450)}
+      if(found===ids.length){P.best=P.best||{};const nb=!P.best.mem||moves<P.best.mem;if(nb)P.best.mem=moves;miniEnd('Bravo !','Tu as tout trouvé en <b>'+moves+' coups</b>.'+(nb?' <b>Nouveau record !</b>':''),gameMem,moves<=12?8:moves<=18?6:4)}},450)}
     else setTimeout(()=>{a.b.classList.remove('open');d.b.classList.remove('open');open=[];lock=false},900)}};
   g.appendChild(b)})}
 function gameTime(){screen='mini';const pool=miniPool().filter(id=>WB[id].pic&&!WB[id].verb);let score=0,t=60,alive=true,timer=null;
@@ -14475,7 +14487,7 @@ function gameTime(){screen='mini';const pool=miniPool().filter(id=>WB[id].pic&&!
   $('#ls').onclick=()=>say(w.en);
   document.querySelectorAll('#rd .opt').forEach(b=>b.onclick=()=>{if(!alive)return;if(b.dataset.id===w.id){score++;$('#sc').textContent=score;b.classList.add('ok');sfx('ok');setTimeout(round,250)}else{b.classList.add('ko');sfx('ko');t=Math.max(0,t-3)}})}
  timer=setInterval(()=>{t--;if(!$('#tm')){clearInterval(timer);alive=false;return}$('#tm').textContent=Math.max(0,t);$('#tb').style.width=Math.max(0,t)/60*100+'%';
-  if(t<=0){clearInterval(timer);alive=false;try{speechSynthesis.cancel()}catch(e){}P.best=P.best||{};const nb=score>(P.best.time||0);if(nb)P.best.time=score;miniEnd('Temps écoulé !','Score : <b>'+score+'</b>.'+(nb?' <b>Nouveau record !</b>':''),gameTime)}},1000);round()}
+  if(t<=0){clearInterval(timer);alive=false;try{speechSynthesis.cancel()}catch(e){}P.best=P.best||{};const nb=score>(P.best.time||0);if(nb)P.best.time=score;miniEnd('Temps écoulé !','Score : <b>'+score+'</b>.'+(nb?' <b>Nouveau record !</b>':''),gameTime,score>=10?8:score>=6?6:score>=3?4:0)}},1000);round()}
 
 /* ---------- Fenêtre modale ---------- */
 function modal(html,onClose){$('#modal').innerHTML=`<div class="modal"><div class="panel">${html}</div></div>`;
