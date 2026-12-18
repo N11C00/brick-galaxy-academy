@@ -197,6 +197,13 @@ header{background:#07071ccc;border-bottom:1.5px solid #2fd8ff44;box-shadow:0 0 1
 .wm .wbi .pic{height:min(120px,16vh)}.wm .wbi .pic.sp{height:min(80px,11vh)}.wm .wbi .exL .pic{display:none}
 .wm .wbi .mic{width:56px;height:56px}.wm .wbi .vu{height:26px}.wm .wbi .micbox{gap:2px}.wm .wbi .pics{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:8px}.wm .wbi .opt{min-height:96px;padding:6px}
 .wm .wbi .big{font-size:clamp(22px,3.4vh,34px)}.wm .wbi h3{display:none}
+
+.wm .wbi .slots .brick,.wm .wbi .tiles .brick{font-size:38px;padding:16px 30px 14px;border-radius:12px}
+.wm .wbi .slots{min-height:84px;gap:14px;margin:8px 0;padding:10px}.wm .wbi .tiles{gap:14px}
+.wm .wbi .panel{background:none;border:0;padding:4px}.wm .wbi .lil{display:none}
+.wm:fullscreen{height:100vh;border-radius:0}
+.wm .wctx{position:absolute;z-index:30;background:#0c0f3e;border:2px solid #2fd8ff;border-radius:12px;padding:6px;box-shadow:0 6px 24px #000a}
+.wm .wctx button{display:block;background:none;border:0;color:#fff;font:700 18px Nunito,sans-serif;padding:10px 18px;cursor:pointer;border-radius:8px;white-space:nowrap}.wm .wctx button:hover{background:#2fd8ff33}
 </style>
 </head>
 <body>
@@ -14560,6 +14567,13 @@ const WMISSION={w1:{mon:1,tue:1,wed:1}};let WMW=null;
 function worldMission(k){return !!(window.W3D&&W3D.ok()&&WMISSION[WK.id]&&WMISSION[WK.id][k])}
 function mountMissionWorld(ready){const wd=WORLDS[WK.planet];
  $('#app').innerHTML=`<div class="wm"><canvas class="cw"></canvas><div class="hud" id="whud"></div><div class="wbub" id="wbub" hidden></div></div>`;
+ const wm=$('.wm');
+ const hideCtx=()=>{const c=$('#wctx');if(c)c.remove()};
+ wm.addEventListener('contextmenu',e=>{e.preventDefault();hideCtx();const r=wm.getBoundingClientRect();const c=document.createElement('div');c.className='wctx';c.id='wctx';
+  c.innerHTML=`<button>${document.fullscreenElement?'Quitter le plein écran':'Plein écran'}</button>`;c.style.left=Math.min(e.clientX-r.left,r.width-230)+'px';c.style.top=Math.min(e.clientY-r.top,r.height-60)+'px';wm.appendChild(c);
+  c.querySelector('button').onclick=()=>{hideCtx();if(document.fullscreenElement)document.exitFullscreen();else if(wm.requestFullscreen)wm.requestFullscreen().catch(()=>{})}});
+ wm.addEventListener('click',hideCtx);
+ const rp=()=>{if(M&&M.npc)placeBubble(M.npc)};document.addEventListener('fullscreenchange',()=>setTimeout(rp,150));window.addEventListener('resize',rp);
  WMW=W3D.mount($('canvas.cw'),{mode:'world',noclick:true,fixed:true,cam:{pos:[2,6.5,22],target:[0,6.6,0]},hero:P.hero||'astN',heroName:P.pname||P.name,heroPos:[0,9],props:wd.w,ground:wd.g,
   inh:[{id:'bip',kind:'robot',x:-4,z:3,ry:.6,name:'BIP'},...wd.inh.map(({chat,...r})=>r)],onReady:ready})}
 function placeBubble(id){const b=$('#wbub');if(!b||!WMW||b.hidden)return;const pt=WMW.project(id,5.3);if(!pt)return;const bi=b.querySelector('.wbi');if(!bi)return;
