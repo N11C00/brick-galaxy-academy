@@ -14154,6 +14154,7 @@ w22:[[['Welcome! Can I help you?','Bienvenue ! Je peux vous aider ?'],['I would 
 w23:[[['I like this T-shirt. It has stripes!','J’aime ce tee-shirt. Il a des rayures !'],['What size are you?','Quelle taille fais-tu ?',[['I am small.','Here is a small one.','Voici un petit.'],['I am medium.','Here is a medium one.','Voici un moyen.']]]],
  [['Is it big or small?','Il est grand ou petit ?',[['It is too big.','Try a smaller one!','Essaie un plus petit !'],['It is just right.','Perfect!','Parfait !']]],['Spots or stripes?','Des pois ou des rayures ?']]]};
 const WORLDS={
+'Station Hello':{g:0xd9823a,w:[['baseL',-7,-4,.5,1.4],['dome',8,-4,-.4,1.4],['house',-1,-10,.2,1.5],['rock1',-13,-7,1,1.6],['rock2',13,-9,2,1.5],['tree1',-14,5,0,1.5],['tree2',-17,-2,1,1.5],['tree3',16,-5,2,1.4],['grass',-4,-1,0,1.6],['grass',3,3,1,1.6],['plant',-12,8,1,1.6],['rover',12,6,2.4,1.2],['ship',-10,9,.8,1.6]],inh:[{id:'zog',key:'monAlien',x:5,z:0,ry:-.6,name:'Zog',s:1.4,chat:[{en:'Hi! I am Zog.',fr:'Salut ! Je suis Zog.'}]}]},
 'Yumora':{g:0xc96a3c,w:[['house',-2,-11,.2,1.5],['dome',9,-5,-.4,1.4],['tree1',-14,3,0,1.5],['tree2',15,-3,1,1.5],['plant',-10,-6,1,1.7],['plant',7,-9,2,1.7],['grass',-4,0,0,1.6],['grass',4,4,1,1.6],['rock1',-15,-8,1,1.6],['ship',12,8,2.4,1.5]],
  inh:[{id:'mushi',key:'monMush',x:6,z:0,ry:-.6,name:'Mushi',s:1.4,chat:[{en:'Hello! I am Mushi, the chef.',fr:'Bonjour ! Je suis Mushi, le chef.'},{en:'I like apples. Do you like apples?',fr:'J’aime les pommes. Et toi, tu aimes les pommes ?',ans:[{t:'Yes, I like apples.',en:'Great! Let’s cook!',fr:'Super ! Allons cuisiner !',act:'Yes'},{t:'No, I don’t.',en:'Oh no! Try a banana!',fr:'Oh non ! Essaie une banane !',act:'No'}]}]},
   {id:'cacto',key:'monCactoro',x:-11,z:-5,ry:.8,name:'Cactoro',s:1.4,chat:[{en:'I am hungry!',fr:'J’ai faim !'},{en:'What do you want?',fr:'Qu’est-ce que tu veux ?',ans:[{t:'I want a pizza, please.',en:'Yummy! Me too!',fr:'Miam ! Moi aussi !',act:'Yes'},{t:'I want an apple, please.',en:'A good choice!',fr:'Un bon choix !',act:'Yes'}]}]}]},
@@ -14561,10 +14562,14 @@ function startMission(k){
  if(k==='sat'){const b=[...R(4,'radar'),...R(3,'read'),...pick(SE,2).map(s=>({type:'build',s})),...R(1,'trans'),...gram(wk.grammar?2:0)];shuffle(b).forEach(x=>{x.boss=1;steps.push(x)})}
  if(k==='sun')mix([...R(5,'radar'),...R(4,'read'),...pick(SE,3).map(s=>({type:'build',s})),...pick(SP,3).map(id=>({type:'spell',id})),...SW(5),...pick(SE,2).map(saySent),...gram(3)]);
  if(k==='sun'){const sw=storyFor(wk.id);if(sw)steps.push({type:'story',wid:sw})}
- M={k,steps,core:steps.length,i:0,good:0,graded:0,bossGood:0,world:worldMission(k)};screen='mission';ticking=true;header();if(M.world){mountMissionWorld(()=>{if(screen==='mission'&&M&&M.world)step()})}else step();}
+ M={k,steps,core:steps.length,i:0,good:0,graded:0,bossGood:0,world:worldMission(k),roster:rosterFor(Math.max(0,WEEKS.indexOf(WK)),Math.max(0,DAYS.findIndex(d=>d.k===k)))};screen='mission';ticking=true;header();if(M.world){mountMissionWorld(()=>{if(screen==='mission'&&M&&M.world)step()})}else step();}
 /* ---------- Missions dans le monde 3D (prototype) ---------- */
-const WMISSION={w1:{mon:1,tue:1,wed:1}};let WMW=null;
-function worldMission(k){return !!(window.W3D&&W3D.ok()&&WMISSION[WK.id]&&WMISSION[WK.id][k])}
+let WMW=null;
+function worldMission(k){return !!(window.W3D&&W3D.ok()&&WORLDS[WK.planet]&&k!=='boss')}
+const CASTB={mushi:{key:'monMush',name:'Mushi',s:1.4},cacto:{key:'monCactoro',name:'Cactoro',s:1.4},yeti:{key:'monYeti',name:'Yeti',s:1.4},zog:{key:'monAlien',name:'Zog',s:1.4}};
+function castList(){const c=['mushi','cacto','yeti','zog'];HEROES.forEach(h=>{if(h.key!==(P.hero||'astN'))c.push('crew_'+h.key)});return c}
+function castDef(id){if(CASTB[id])return CASTB[id];const k=id.replace('crew_','');const h=HEROES.find(x=>x.key===k);return {key:k,name:h?h.name:'Crew',s:1.25}}
+function rosterFor(wi,di){const C=castList(),n=C.length,off=(wi*2)%n;return [C[(off+di)%n],C[(off+di+1)%n]]}
 function mountMissionWorld(ready){const wd=WORLDS[WK.planet];
  $('#app').innerHTML=`<div class="wm"><canvas class="cw"></canvas><div class="hud" id="whud"></div><div class="wbub" id="wbub" hidden></div></div>`;
  const wm=$('.wm');
@@ -14575,13 +14580,14 @@ function mountMissionWorld(ready){const wd=WORLDS[WK.planet];
  wm.addEventListener('click',hideCtx);
  const rp=()=>{if(M&&M.npc)placeBubble(M.npc)};document.addEventListener('fullscreenchange',()=>setTimeout(rp,150));window.addEventListener('resize',rp);
  WMW=W3D.mount($('canvas.cw'),{mode:'world',noclick:true,fixed:true,cam:{pos:[2,6.5,22],target:[0,6.6,0]},hero:P.hero||'astN',heroName:P.pname||P.name,heroPos:[0,9],props:wd.w,ground:wd.g,
-  inh:[{id:'bip',kind:'robot',x:-4,z:3,ry:.6,name:'BIP'},...wd.inh.map(({chat,...r})=>r)],onReady:ready})}
+  inh:[{id:'bip',kind:'robot',x:-4,z:3,ry:.6,name:'BIP'},...M.roster.map((id,i)=>{const d=castDef(id);return {id,key:d.key,name:d.name,s:d.s,x:i?6:-10,z:i?0:-4,ry:i?-.6:.8}})],onReady:ready})}
 function placeBubble(id){const b=$('#wbub');if(!b||!WMW||b.hidden)return;const pt=WMW.project(id,5.3);if(!pt)return;const bi=b.querySelector('.wbi');if(!bi)return;
  b.style.left='0px';bi.style.maxHeight='none';bi.style.zoom='1';const hudH=48;const room=Math.max(160,pt.y-26-hudH);const nat=bi.offsetHeight;const z=nat>room?Math.max(.55,room/nat):1;bi.style.zoom=String(z);bi.style.maxHeight=(room/z)+'px';
  const bw=b.offsetWidth;const left=Math.max(8,Math.min(pt.x-bw/2,pt.w-bw-8));b.style.left=left+'px';b.style.bottom=(pt.h-pt.y+22)+'px';b.style.setProperty('--tx',(pt.x-left)+'px')}
-function npcFor(s){const t=s.type;if(t==='intro')return 'bip';
- if(t==='learn'){const all=M.steps.filter(x=>x.type==='learn').length,before=M.steps.slice(0,M.i).filter(x=>x.type==='learn').length;return before<Math.ceil(all/2)?'mushi':'cacto'}
- if(t==='radar'||t==='read'||t==='trans')return 'cacto';return 'mushi'}
+function npcFor(s){const t=s.type,R=M.roster;if(t==='intro')return 'bip';
+ if(t==='learn'){const all=M.steps.filter(x=>x.type==='learn').length,before=M.steps.slice(0,M.i).filter(x=>x.type==='learn').length;return before<Math.ceil(all/2)?R[1]:R[0]}
+ if(t==='radar'||t==='read'||t==='trans')return R[0];return R[1]}
+function npcName(id){return id==='bip'?'BIP':castDef(id).name}
 function npcLine(s){const w=s.id&&WB[s.id];const t=s.type;
  if(t==='learn'){const full=(w.art?w.art+' ':'')+w.en;return ['Look! '+full+'!','Regarde ! '+w.fr+'.']}
  if(t==='say'||t==='repeat')return ['Repeat after me!','Répète après moi !'];
@@ -14593,9 +14599,9 @@ function npcLine(s){const w=s.id&&WB[s.id];const t=s.type;
  if(t==='intro')return ['Welcome! A new mission starts.','Bienvenue ! Une nouvelle mission commence.'];
  return ['Look and answer!','Regarde et réponds !']}
 function holoUrl(s){if(!(s.type==='learn'||s.type==='say')||!s.id||!WB[s.id]||!WB[s.id].pic)return null;let v=picSVG(WB[s.id].pic,'');if(typeof v!=='string'||v.indexOf('<svg')<0)return null;v=v.slice(v.indexOf('<svg'));v=v.replace(/<svg([^>]*)>/,(m,a)=>'<svg'+(/xmlns=/.test(a)?'':' xmlns="http://www.w3.org/2000/svg"')+a.replace(/\s(width|height)="[^"]*"/g,'')+' width="360" height="360">');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v)}
-function npcStep(s,go){const id=npcFor(s);M.npc=id;const nm={bip:'BIP',mushi:'Mushi',cacto:'Cactoro'}[id];const b=$('#wbub');
+function npcStep(s,go){const id=npcFor(s);M.npc=id;const nm=npcName(id);const b=$('#wbub');
  if(WMW)WMW.holo(id,null);b.hidden=true;b.innerHTML='';$('#whud').innerHTML=progress();wire();
- const run=()=>{if(screen!=='mission'||!M||!M.world)return;if(WMW)WMW.holo(id,holoUrl(s));const [en,fr]=npcLine(s);
+ const run=()=>{if(screen!=='mission'||!M||!M.world)return;if(WMW)WMW.holo(id,holoUrl(s));let [en,fr]=npcLine(s);M.met=M.met||{};if(!M.met[id]&&id!=='bip'){M.met[id]=1;const nn=P.pname||P.name;en='Hi '+nn+'! I am '+nm+'. '+en;fr='Salut '+nn+' ! Je suis '+nm+'. '+fr}
   b.hidden=false;b.innerHTML=`<div class="wbi"><div class="wsay"><b>${esc(nm)}</b><span class="big">« ${esc(en)} »</span><span class="muted">${esc(fr)}</span></div><div id="wex"></div></div><i class="wtail"></i>`;
   go('');placeBubble(id);const re=()=>placeBubble(id);if(window.ResizeObserver){const ro=new ResizeObserver(re);ro.observe(b);M.ro&&M.ro.disconnect();M.ro=ro}window.addEventListener('resize',re,{once:true})};
  if(WMW)WMW.walkTo(id).then(run);else run()}
@@ -14614,6 +14620,7 @@ function step(){
  let note='';if(s.warm&&M.i===0)note=bip('Échauffement : BIP-42 a choisi pour toi les mots à revoir aujourd’hui. Chaque mot revient sous une forme différente : image, lecture, traduction, puis orthographe.');
  if(M.i===M.core&&s.extra){const left=Math.max(1,Math.ceil((target()-r.secs)/60));note=bip(`Mission terminée ! Encore environ <b>${left} min</b> d’entraînement bonus pour valider ta séance du jour.`)}
  const T={radar,learn,intro,numbers,repeat,build,spell,talk,read,trans,article,count,story,say:sayStep}[s.type];
+ if(M.world&&s.type!=='story'&&!$('#wbub')){mountMissionWorld(()=>{if(screen==='mission'&&M&&M.world)step()});return}
  if(M.world&&s.type!=='story'){npcStep(s,()=>{T(s,$('#wex'),note);wire()});return}
  T(s,box,progress()+note);wire();}
 
